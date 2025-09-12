@@ -58,11 +58,7 @@ function setUpCalculator(calculator) {
 
   const operators = ["+", "-", "*", "/", "="];
 
-  function getUserInput(event) {
-    if (!event.target.matches(".input-buttons > button")) return;
-
-    const userInput = event.target.textContent;
-
+  function getUserInput(userInput) {
     processUserInput(userInput);
   }
 
@@ -95,7 +91,6 @@ function setUpCalculator(calculator) {
         firstOperand = getFirstOperand(displayContentString);
 
         if (firstOperand === null) return;
-
       } else if (operator !== null) {
         secondOperand = getSecondOperand(displayContentString);
       } else {
@@ -191,7 +186,31 @@ function setUpCalculator(calculator) {
     display.textContent = input;
   }
 
-  document.addEventListener("click", getUserInput);
+  function toggleTheme() {
+    const themeVarsCSSRule = [...document.styleSheets[0].cssRules].find(
+        (rule) => rule.selectorText === ":root"
+      ),
+      themeVarsCSSObject = themeVarsCSSRule.style;
+
+    const backgroundColor =
+        getThemeVar("--background-color") === "#000" ? "#fff" : "#000",
+      textColor = getThemeVar("--text-color") === "#fff" ? "#000" : "#fff";
+
+    function getThemeVar(variable) {
+      return themeVarsCSSObject.getPropertyValue(variable);
+    }
+
+    themeVarsCSSObject.setProperty("--background-color", backgroundColor);
+    themeVarsCSSObject.setProperty("--text-color", textColor);
+  }
+
+  document.addEventListener("click", delegateClickEvent);
+
+  function delegateClickEvent(event) {
+    if (event.target.matches(".input-buttons > button"))
+      getUserInput(event.target.textContent);
+    else if (event.target.dataset.buttonType === "theme-toggle") toggleTheme();
+  }
 }
 
 setUpCalculator(document.querySelector(".calculator"));

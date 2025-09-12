@@ -6,21 +6,20 @@
 
 :root {
     --standard-spacing: 0.5rem;
+    --background-color: #000;
+    --text-color: #fff;
 }
 
 body {
     min-height: 100vh;
-    color: #fff;
-    background-color: #000;
+    color: var(--text-color);
+    background-color: var(--background-color);
     padding: var(--standard-spacing);
 }
 
 .calculator {
-    color: #000;
-    background-color: #fff;
     max-width: 700px;
-    margin: 0 auto;
-    padding: var(--standard-spacing);
+    margin: calc(var(--standard-spacing) * 4) auto;
 }
 
 .calculator > .input-buttons > button {
