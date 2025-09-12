@@ -57,17 +57,14 @@ function setUpCalculator(calculator) {
 
     const userInput = event.target.textContent;
 
-    if (userInput === "CLEAR") {
+    processUserInput(userInput);
+  }
+
+  function processUserInput(input) {
+    if (input === "CLEAR") {
       populateDisplayWith("0");
       resetExpression();
       return;
-    }
-
-    function resetExpression() {
-      firstOperand = null;
-      secondOperand = null;
-      operator = null;
-      result = null;
     }
 
     const displayContentString = display.textContent;
@@ -75,26 +72,28 @@ function setUpCalculator(calculator) {
     if (
       (displayContentString === "0" ||
         displayContentString.includes("Error")) &&
-      !isNaN(+userInput)
+      !isNaN(+input)
     ) {
       populateDisplayWith("");
     }
 
     if (isInputValidOperator()) {
-      if (isPreviousInputOperator() && !isInputEqualsTo(userInput)) {
+      if (isPreviousInputOperator() && !isInputEqualsTo(input)) {
         const expressionWithoutPrevOperator = chopPreviousOperator();
         populateDisplayWith(expressionWithoutPrevOperator);
         operator = null;
       }
 
-      if (firstOperand === null && !isInputEqualsTo(userInput)) {
-        operator = userInput;
+      if (firstOperand === null && !isInputEqualsTo(input)) {
+        operator = input;
         firstOperand = getFirstOperand(displayContentString);
+
         if (firstOperand === null) return;
+
       } else if (operator !== null) {
         secondOperand = getSecondOperand(displayContentString);
       } else {
-        operator = isInputEqualsTo(userInput) ? null : userInput;
+        operator = isInputEqualsTo(input) ? null : input;
       }
     } else if (+displayContentString === result) {
       populateDisplayWith("");
@@ -102,7 +101,7 @@ function setUpCalculator(calculator) {
     }
 
     function isInputValidOperator() {
-      return isNaN(+userInput) && operators.includes(userInput);
+      return isNaN(+input) && operators.includes(input);
     }
 
     function isPreviousInputOperator() {
@@ -113,6 +112,10 @@ function setUpCalculator(calculator) {
 
     function chopPreviousOperator() {
       return displayContentString.slice(0, -3);
+    }
+
+    function isInputEqualsTo(input) {
+      return input === "=";
     }
 
     function getFirstOperand(displayString) {
@@ -126,41 +129,56 @@ function setUpCalculator(calculator) {
         displayString.indexOf(" ") + 3
       );
 
-      return secondOperandString === "" || isNaN(+secondOperandString)
-        ? null
-        : +secondOperandString;
+      if (secondOperandString === "" || isNaN(+secondOperandString)) {
+        return null;
+      }
+
+      return +secondOperandString;
     }
 
     if (firstOperand !== null && secondOperand !== null) {
-      if (isTryingToDivideByZero()) {
-        populateDisplayWith("Error: Can't divide by zero mate");
-        resetExpression();
-        return;
-      }
+      result = calculateResult();
 
-      result = operate(operator, firstOperand, secondOperand);
+      if (result === undefined) return;
+      else populateDisplayWith(result);
 
-      populateDisplayWith(result);
+      prepareForNextExpression();
+    }
 
+    function prepareForNextExpression() {
       firstOperand = result;
-      operator = isInputEqualsTo(userInput) ? null : userInput;
+      operator = isInputEqualsTo(input) ? null : input;
       secondOperand = null;
+    }
+
+    if (!isInputEqualsTo(input)) appendToDisplay(input);
+  }
+
+  function resetExpression() {
+    firstOperand = null;
+    secondOperand = null;
+    operator = null;
+    result = null;
+  }
+
+  function calculateResult() {
+    if (isTryingToDivideByZero()) {
+      populateDisplayWith("Error: Can't divide by zero mate");
+      resetExpression();
+      return;
     }
 
     function isTryingToDivideByZero() {
       return operator === "/" && secondOperand === 0;
     }
 
-    appendToDisplay(userInput);
-  }
+    result = operate(operator, firstOperand, secondOperand);
 
-  function isInputEqualsTo(input) {
-    return input === "=";
+    return result;
   }
 
   function appendToDisplay(input) {
-    if (!isInputEqualsTo(input))
-      display.textContent += isNaN(+input) ? ` ${input} ` : input;
+    display.textContent += isNaN(+input) ? ` ${input} ` : input;
   }
 
   function populateDisplayWith(input) {
