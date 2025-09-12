@@ -42,6 +42,12 @@ function setUpCalculator(calculator) {
       return x / y;
     }
 
+    function roundFloatToFractionDigits(float, fractionDigits) {
+      return +float.toFixed(fractionDigits);
+    }
+
+    if (!Number.isInteger(result)) return roundFloatToFractionDigits(result, 5);
+
     return result;
   }
 
