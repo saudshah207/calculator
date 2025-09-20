@@ -56,7 +56,8 @@ function setUpCalculator(calculator) {
     operator = null,
     result = null;
 
-  const operators = ["+", "-", "*", "/", "="];
+  const operators = ["+", "-", "*", "/", "="],
+    decimalPointButton = calculator.querySelector(".point-button");
 
   function getUserInput(userInput) {
     processUserInput(userInput);
@@ -79,14 +80,16 @@ function setUpCalculator(calculator) {
       populateDisplayWith("");
     }
 
-    if (isInputValidOperator()) {
-      if (isPreviousInputOperator() && !isInputEqualsTo(input)) {
+    if (isInputValidOperator(input)) {
+      if (isPreviousInputDecimalPoint()) appendToDisplay("0");
+
+      if (isPreviousInputOperator() && !isInputEqualsTo()) {
         const expressionWithoutPrevOperator = chopPreviousOperator();
         populateDisplayWith(expressionWithoutPrevOperator);
-        operator = null;
+        setOperator();
       }
 
-      if (firstOperand === null && !isInputEqualsTo(input)) {
+      if (firstOperand === null && !isInputEqualsTo()) {
         operator = input;
         firstOperand = getFirstOperand(displayContentString);
 
@@ -94,15 +97,34 @@ function setUpCalculator(calculator) {
       } else if (operator !== null) {
         secondOperand = getSecondOperand(displayContentString);
       } else {
-        operator = isInputEqualsTo(input) ? null : input;
+        setOperator();
       }
+
+      enableDecimalPointButton();
     } else if (+displayContentString === result) {
-      populateDisplayWith("");
+      if (isInputDecimalPoint()) {
+        disableDecimalPointButton();
+        if (displayContentString.includes(".")) populateDisplayWith("0");
+      } else if (!isInputDecimalPoint()) {
+        populateDisplayWith("");
+      }
+
       firstOperand = null;
+      result = null;
+    } else if (isInputDecimalPoint()) {
+      if (displayContentString.includes("Error")) populateDisplayWith("0");
+
+      if (
+        firstOperand !== null &&
+        getSecondOperand(displayContentString) === null
+      )
+        appendToDisplay("0");
+
+      disableDecimalPointButton();
     }
 
-    function isInputValidOperator() {
-      return isNaN(+input) && operators.includes(input);
+    function isPreviousInputDecimalPoint() {
+      return displayContentString.slice(-1) === ".";
     }
 
     function isPreviousInputOperator() {
@@ -115,8 +137,12 @@ function setUpCalculator(calculator) {
       return displayContentString.slice(0, -3);
     }
 
-    function isInputEqualsTo(input) {
+    function isInputEqualsTo() {
       return input === "=";
+    }
+
+    function setOperator() {
+      operator = isInputEqualsTo() ? null : input;
     }
 
     function getFirstOperand(displayString) {
@@ -137,6 +163,10 @@ function setUpCalculator(calculator) {
       return +secondOperandString;
     }
 
+    function isInputDecimalPoint() {
+      return input === ".";
+    }
+
     if (firstOperand !== null && secondOperand !== null) {
       result = calculateResult();
 
@@ -148,11 +178,11 @@ function setUpCalculator(calculator) {
 
     function prepareForNextExpression() {
       firstOperand = result;
-      operator = isInputEqualsTo(input) ? null : input;
+      setOperator();
       secondOperand = null;
     }
 
-    if (!isInputEqualsTo(input)) appendToDisplay(input);
+    if (!isInputEqualsTo()) appendToDisplay(input);
   }
 
   function resetExpression() {
@@ -160,6 +190,12 @@ function setUpCalculator(calculator) {
     secondOperand = null;
     operator = null;
     result = null;
+
+    enableDecimalPointButton();
+  }
+
+  function isInputValidOperator(input) {
+    return operators.includes(input);
   }
 
   function calculateResult() {
@@ -178,8 +214,16 @@ function setUpCalculator(calculator) {
     return result;
   }
 
+  function enableDecimalPointButton() {
+    decimalPointButton.removeAttribute("disabled");
+  }
+
+  function disableDecimalPointButton() {
+    decimalPointButton.setAttribute("disabled", "");
+  }
+
   function appendToDisplay(input) {
-    display.textContent += isNaN(+input) ? ` ${input} ` : input;
+    display.textContent += isInputValidOperator(input) ? ` ${input} ` : input;
   }
 
   function populateDisplayWith(input) {
